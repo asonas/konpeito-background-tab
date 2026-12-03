@@ -1,13 +1,12 @@
 {
-	"name": "Feedly Background Tab",
-	"version": "0.15",
+	"name": "Konpeito Background Tab",
+	"version": "0.17",
 	"manifest_version": 3,
-	"description": "Open Feedly Links in Background Tab using shortcut key",
+	"description": "Open the current Konpeito article in a background tab with a keyboard shortcut.",
 	"content_scripts": [
 		{
 			"matches": [
-				"*://*.feedly.com/*",
-				"*://feed.example.com/*"
+				"https://feed.example.com/*"
 			],
 			"js": [
 				"js/keypress.js"
@@ -15,19 +14,33 @@
 		}
 	],
 	"background": {
-		"service_worker": "js/background.js"
+		"service_worker": "js/background.js",
+		"scripts": [
+			"js/background.js"
+		]
 	},
-	"options_page": "options.html",
+	"options_ui": {
+		"page": "options.html",
+		"open_in_tab": true
+	},
 	"permissions": [
 		"storage"
 	],
-	"host_permissions": [
-		"http://www.feedly.com/*",
-		"http://cloud.feedly.com/*",
-		"https://cloud.feedly.com/*",
-		"https://feed.example.com/*"
-	],
-	"minimum_chrome_version": "95",
+	"minimum_chrome_version": "121",
+	"browser_specific_settings": {
+		"gecko": {
+			"id": "konpeito-background-tab@asonas.github.io",
+			"strict_min_version": "140.0",
+			"data_collection_permissions": {
+				"required": [
+					"none"
+				]
+			}
+		},
+		"gecko_android": {
+			"strict_min_version": "142.0"
+		}
+	},
 	"icons": {
 		"128": "images/icon_128.png"
 	}

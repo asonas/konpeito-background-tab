@@ -1,53 +1,27 @@
-FeedlyBackgroundTab
-===
+# Konpeito Background Tab
 
-Are you a power user on Feedly, but annoyed that the 'v' shortcut key opens articles in a focused tab?  This extension fixes that!
+Open the original article from [Konpeito](https://feed.example.com/) in a background tab. Open an article in Konpeito and press **;**. Change the key in the extension’s options. The new key works in already-open Konpeito tabs.
 
-After installing this extension, when looking at an article in list view, simply press **;** and it will open in a new, background tab.
+## Install for development
 
-Want to change your shortcut key?  Simply visit the options page.
+- **Chrome 121 and later** — Open `chrome://extensions`, enable **Developer mode**, then choose **Load unpacked** and select `src`.
+- **Firefox 140 and later (desktop)** — Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, then select `src/manifest.json`.
 
-**Want to donate or show your appreciation?**  Check out my [Kiva.org Team Page](https://www.kiva.org/team/aaron_saray_open_source_software_team) and join the team.
-This isn't a donation - it's a loan from you to those in need.  You get paid back - continue the cycle to help support people in need.
+Refresh any Konpeito tabs that were open before installing the extension. To verify it, open an article and press the shortcut. The original article should open in the same window while Konpeito remains focused. Save a different key and check it from the same tab.
 
-Changelog
----------
-0.15
-* Add support for opening the original article from Konpeito on feed.example.com
+## Build a release
 
-0.13
-* Fix for another style change.  Thanks @hudochenkov
+Run from the repository root. The ZIP contains the unmodified source and the MIT license.
 
-0.12
-* Fix for React-based layouts.  Thanks @BrianCS
+```sh
+node --test
+npx --yes web-ext@10.8.0 lint --source-dir src
+npx --yes web-ext@10.8.0 build --source-dir src --overwrite-dest
+zip web-ext-artifacts/konpeito_background_tab-0.17.zip LICENSE
+```
 
-0.11
-* Fix for scenarios I hadn't thought of - like non-expanded article.  Thanks @BrianCS
+Upload the ZIP to the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) and select Firefox Desktop. Chrome Web Store submissions use the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole/).
 
-0.10
-* For some instances, the 0.9 fix wasn't working.  Did a fallback for a fix that hopefully fixes this issue
+## Credits
 
-0.9
-* Feedly changed their HTML - so updating the selectors (thanks @bval for help)
-
-0.8
-* fixed issue where it was breaking for some users - but kept card-view compat
-
-0.7
-* now works with the popup card views
-
-0.6
-* works on all Feedly URL schemes
-
-0.5
-* works for Feedly Pro
-
-0.4
-* works on cloudly.feedly now too
-
-0.3
-* modified the selector to pick the current article to include full article view
-
-0.2
-* allowed users to change their shortcut key in options
-* changed default key to semi-colon
+A Konpeito-focused fork of [Feedly Background Tab by Aaron Saray](https://github.com/aaronsaray/feedlybackgroundtab). It adds support for Konpeito’s article view and Firefox, and applies shortcut changes without reloading. Distributed under the [MIT license](LICENSE).

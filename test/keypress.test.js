@@ -1,53 +1,69 @@
 const assert = require('node:assert/strict');
-const {readFile} = require('node:fs/promises');
+const {readFileSync} = require('node:fs');
 const {runInNewContext} = require('node:vm');
 const test = require('node:test');
 
-test('opens the original URL from the active Konpeito article', async function() {
-	const source = await readFile('src/js/keypress.js', 'utf8');
-	const originalUrl = 'https://example.com/original-article';
-	const sentMessages = [];
-	let keypressHandler;
-	const window = {
-		addEventListener: function(type, handler) {
-			if (type === 'keypress') {
-				keypressHandler = handler;
-			}
-		}
-	};
-	const document = {
-		querySelector: function(selector) {
-			if (selector === 'article[tabindex="-1"] h1 a[target="_blank"]') {
-				return {dataset: {}, href: originalUrl};
-			}
-			return null;
-		}
-	};
-	const chrome = {
-		runtime: {
-			sendMessage: function(message) {
-				sentMessages.push(message);
-			}
-		},
-		storage: {
-			sync: {
-				get: function(_key, callback) {
-					callback({});
+const contentScript = readFileSync('src/js/keypress.js', 'utf8');
+const backgroundScript = readFileSync('src/js/background.js', 'utf8');
+
+for (const [namespace, scheme, area] of [
+	['chrome', 'chrome-extension', 'sync'],
+	['browser', 'moz-extension', 'local']
+]) {
+	test(`${namespace} opens Konpeito links in the originating window and updates the shortcut`, async () => {
+		const tabs = [];
+		let handleMessage;
+		let handleKey;
+		let handleChange;
+		const api = {
+			runtime: {
+				getURL: () => `${scheme}://test/`,
+				onMessage: {addListener: listener => { handleMessage = listener; }},
+				sendMessage: async message => handleMessage(message, {tab: {windowId: 7}})
+			},
+			storage: {
+				[area]: {
+					get: async defaults => defaults,
+					onChanged: {addListener: listener => { handleChange = listener; }}
+				}
+			},
+			tabs: {create: async tab => tabs.push({...tab})}
+		};
+		runInNewContext(backgroundScript, {[namespace]: api, URL, console});
+		runInNewContext(contentScript, {
+			[namespace]: api,
+			console,
+			document: {
+				querySelector: selector => {
+					assert.equal(selector, 'article[tabindex="-1"] h1 a[target="_blank"]');
+					return {dataset: {}, href: 'https://example.com/article'};
+				}
+			},
+			window: {
+				addEventListener: (type, listener) => {
+					assert.equal(type, 'keydown');
+					handleKey = listener;
 				}
 			}
-		}
-	};
+		});
+		await Promise.resolve();
 
-	runInNewContext(source, {chrome, console, document, top: window, window});
-	assert.equal(typeof keypressHandler, 'function');
+		handleKey({key: ';', repeat: true});
+		handleKey({key: ';', isComposing: true});
+		handleKey({key: ';', target: {isContentEditable: true}});
+		handleKey({key: ';', metaKey: true});
+		assert.equal(tabs.length, 0);
 
-	keypressHandler({
-		altKey: false,
-		ctrlKey: false,
-		keyCode: 59,
-		target: {tagName: 'BODY'}
+		handleKey({key: ';'});
+		handleChange({shortcutKey: {newValue: 'x'}});
+		handleKey({key: ';'});
+		handleKey({key: 'x'});
+		handleMessage({type: 'open-article', url: 'file:///tmp/article'}, {tab: {windowId: 7}});
+		handleMessage({type: 'open-article', url: 'invalid'}, {tab: {windowId: 7}});
+
+		assert.deepEqual(tabs, [
+			{url: 'https://example.com/article', windowId: 7, active: false},
+			{url: 'https://example.com/article', windowId: 7, active: false}
+		]);
 	});
-
-	assert.equal(sentMessages.length, 1);
-	assert.equal(sentMessages[0].url, originalUrl);
-});
+}

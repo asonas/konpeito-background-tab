@@ -1,77 +1,33 @@
-/**
- * This is inserted into the content to handle the letter push
- *
- * @author Aaron Saray (http://aaronsaray.com)
- */
-(function(){
-	/**
-	 * The selectors used to find the URL
-	 * @type {array}
-	 */
-    var selectors = [
-		'article[tabindex="-1"] h1 a[target="_blank"]',	// Konpeito open article original URL
-		'div.selectedEntry a.title',			// title bar for active entry, collapsed or expanded
-		'.selectedEntry a.visitWebsiteButton',	// the button square button on list view
-		'.list-entries .selected a.visitWebsiteButton',	// the button square button on list view
-		'a.visitWebsiteButton',					// the floating one for card view
-		'.entry.selected a.title',				// title bar for active entry in React-based collapsed list view
-		'[aria-selected="true"] a.article-card'	// Oksskolten selected article
-    ];
+// Based on Feedly Background Tab by Aaron Saray (MIT).
+(() => {
+	const extension = globalThis.browser ?? chrome;
+	const storage = extension.runtime.getURL('').startsWith('chrome-extension:')
+		? extension.storage.sync : extension.storage.local;
+	const articleLink = 'article[tabindex="-1"] h1 a[target="_blank"]';
+	let shortcutKey = ';';
 
-	/**
-	 * Main feedlybackgroundtab constructor
-	 */
-	var FBT = function() {
-
-		/**
-		 * The default key code which is ;
-		 * @type {number}
-		 * @private
-		 */
-		var _triggerKeyCode = 59;
-
-		/**
-		 * Used to create the default key code from local storage
-		 * Also modifies the help popup
-		 */
-		this.init = function() {
-			chrome.storage.sync.get('shortcutKey', function(settings) {
-				if (settings.shortcutKey) {
-					_triggerKeyCode = settings.shortcutKey.charCodeAt(0);
-				}
-			});
-		};
-
-		/**
-		 * handler for key press - must be not in textarea or input and must be not altered
-		 * Then it sends extension request
-		 * @param e
-		 */
-		this.keyPressHandler = function(e) {
-			var tag = e.target.tagName.toLowerCase();
-			if (tag != 'input' && tag != 'textarea') {
-				if ((!e.altKey && !e.ctrlKey) && e.keyCode == _triggerKeyCode) {
-                    var url;
-                    for (var x in selectors) {
-                        url = document.querySelector(selectors[x]);
-                        if (url) {
-                            break;
-                        }
-                    }
-					if (url) {
-						chrome.runtime.sendMessage({url: url.dataset.originalUrl || url.href});
-					}
-                    else {
-                        console.log("Could not find any selectors from: " + selectors.join());
-                    }
-				}
-			}
+	storage.onChanged.addListener(changes => {
+		if (changes.shortcutKey) {
+			shortcutKey = changes.shortcutKey.newValue ?? ';';
 		}
-	};
+	});
 
-	if (window == top) {
-		var fbt = new FBT();
-		fbt.init();
-		window.addEventListener('keypress', fbt.keyPressHandler, false);
-	}
+	storage.get({shortcutKey: ';'}).then(settings => {
+		shortcutKey = settings.shortcutKey;
+	}).catch(error => console.error('Could not load the shortcut', error));
+
+	window.addEventListener('keydown', event => {
+		const target = event.target;
+		if (event.defaultPrevented || event.repeat || event.isComposing ||
+			event.altKey || event.ctrlKey || event.metaKey || event.key !== shortcutKey ||
+			target?.isContentEditable || target?.closest?.('input, textarea, select, [role="textbox"]')) {
+			return;
+		}
+
+		const link = document.querySelector(articleLink);
+		if (link) {
+			extension.runtime.sendMessage({type: 'open-article', url: link.dataset.originalUrl || link.href})
+				.catch(error => console.error('Could not request the article tab', error));
+		}
+	});
 })();
