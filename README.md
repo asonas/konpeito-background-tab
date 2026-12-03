@@ -1,13 +1,15 @@
 # Konpeito Background Tab
 
-Open the original article from [Konpeito](https://feed.example.com/) in a background tab. Open an article in Konpeito and press **;**. Change the key in the extension’s options. The new key works in already-open Konpeito tabs.
+Open the original article from Konpeito in a background tab. Open an article in Konpeito and press **;**.
+
+The options page opens after installation. Enter your Konpeito URL, save it, and allow access to that site when the browser asks. Then reload any open Konpeito tabs. You can change the URL and the shortcut key later in the extension’s options. A new key works in already-open Konpeito tabs.
 
 ## Install for development
 
 - **Chrome 121 and later** — Open `chrome://extensions`, enable **Developer mode**, then choose **Load unpacked** and select `src`.
 - **Firefox 140 and later (desktop)** — Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, then select `src/manifest.json`.
 
-Refresh any Konpeito tabs that were open before installing the extension. To verify it, open an article and press the shortcut. The original article should open in the same window while Konpeito remains focused. Save a different key and check it from the same tab.
+Enter your Konpeito URL on the options page that opens, allow access, and refresh any open Konpeito tabs. To verify it, open an article and press the shortcut. The original article should open in the same window while Konpeito remains focused. Save a different key and check it from the same tab.
 
 ## Build a release
 

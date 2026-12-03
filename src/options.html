@@ -34,6 +34,11 @@
         #fbt_container h1 {
             margin-top: 0px;
         }
+        #fbt_siteurl {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 3px 5px;
+        }
         #fbt_shortcutkey {
             width: 20px;
             padding: 3px 5px;
@@ -66,8 +71,14 @@
         <h1>Konpeito Background Tab Options</h1>
         <form>
             <fieldset disabled>
-                <label for="fbt_shortcutkey">Shortcut key</label>
-                <input type="text" maxlength="1" id="fbt_shortcutkey" required>
+                <p>
+                    <label for="fbt_siteurl">Konpeito URL</label><br>
+                    <input type="url" id="fbt_siteurl" placeholder="https://konpeito.example.com" required>
+                </p>
+                <p>
+                    <label for="fbt_shortcutkey">Shortcut key</label>
+                    <input type="text" maxlength="1" id="fbt_shortcutkey" required>
+                </p>
                 <button type="submit">Save</button>
             </fieldset>
         </form>

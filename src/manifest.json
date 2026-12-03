@@ -3,16 +3,6 @@
 	"version": "0.17",
 	"manifest_version": 3,
 	"description": "Open the current Konpeito article in a background tab with a keyboard shortcut.",
-	"content_scripts": [
-		{
-			"matches": [
-				"https://feed.example.com/*"
-			],
-			"js": [
-				"js/keypress.js"
-			]
-		}
-	],
 	"background": {
 		"service_worker": "js/background.js",
 		"scripts": [
@@ -24,7 +14,12 @@
 		"open_in_tab": true
 	},
 	"permissions": [
+		"scripting",
 		"storage"
+	],
+	"optional_host_permissions": [
+		"https://*/*",
+		"http://*/*"
 	],
 	"minimum_chrome_version": "121",
 	"browser_specific_settings": {
