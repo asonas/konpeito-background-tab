@@ -1,6 +1,6 @@
 {
 	"name": "Konpeito Background Tab",
-	"version": "0.17",
+	"version": "1.0.0",
 	"manifest_version": 3,
 	"description": "Open the current Konpeito article in a background tab with a keyboard shortcut.",
 	"background": {

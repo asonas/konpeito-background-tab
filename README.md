@@ -19,7 +19,7 @@ Run from the repository root. The ZIP contains the unmodified source and the MIT
 node --test
 npx --yes web-ext@10.8.0 lint --source-dir src
 npx --yes web-ext@10.8.0 build --source-dir src --overwrite-dest
-zip web-ext-artifacts/konpeito_background_tab-0.17.zip LICENSE
+zip web-ext-artifacts/konpeito_background_tab-1.0.0.zip LICENSE
 ```
 
 Upload the ZIP to the [Firefox Add-on Developer Hub](https://addons.mozilla.org/developers/) and select Firefox Desktop. Chrome Web Store submissions use the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole/).
