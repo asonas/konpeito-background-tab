@@ -27,3 +27,5 @@ Upload the ZIP to the [Firefox Add-on Developer Hub](https://addons.mozilla.org/
 ## Credits
 
 A Konpeito-focused fork of [Feedly Background Tab by Aaron Saray](https://github.com/aaronsaray/feedlybackgroundtab). It adds support for Konpeito’s article view and Firefox, and applies shortcut changes without reloading. Distributed under the [MIT license](LICENSE).
+
+The icons are resized from the [Konpeito](https://github.com/shikakun/konpeito) app icon by shikakun, used under the [MIT license](src/images/LICENSE-konpeito).
